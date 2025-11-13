@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحلیل پژوهشی و شناسایی شکاف‌ها | دستیار پژوهشی</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'persian': ['Vazirmatn', 'sans-serif'],
+                        'english': ['Inter', 'sans-serif'],
+                        'display': ['Playfair Display', 'serif']
+                    },
+                    colors: {
+                        'navy': '#1e3a5f',
+                        'ivory': '#faf9f6',
+                        'sage': '#7a9b76',
+                        'charcoal': '#2d3748',
+                        'muted-blue': '#4a90a4',
+                        'soft-amber': '#d4a574'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Vazirmatn', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #faf9f6 0%, #f7f6f3 100%);
+            min-height: 100vh;
+        }
+        
+        .analysis-bg {
+            background: linear-gradient(135deg, rgba(30, 58, 95, 0.05) 0%, rgba(122, 155, 118, 0.05) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .analysis-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('resources/ai-research-network.png') center/cover;
+            opacity: 0.08;
+            z-index: -1;
+        }
+        
+        .analysis-card {
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .analysis-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(30, 58, 95, 0.15);
+        }
+        
+        .gap-item {
+            transition: all 0.3s ease;
+            border-right: 4px solid transparent;
+        }
+        
+        .gap-item:hover {
+            border-right-color: #7a9b76;
+            background: linear-gradient(135deg, rgba(122, 155, 118, 0.05) 0%, rgba(122, 155, 118, 0.02) 100%);
+        }
+        
+        .insight-badge {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .loading-dots {
+            animation: loadingDots 1.5s infinite;
+        }
+        
+        @keyframes loadingDots {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
+        }
+        
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .research-network {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .network-node {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: rgba(122, 155, 118, 0.3);
+            border-radius: 50%;
+            animation: networkFloat 4s ease-in-out infinite;
+        }
+        
+        @keyframes networkFloat {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-10px) scale(1.2); }
+        }
+        
+        .proposal-section {
+            border-left: 4px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        .proposal-section.active {
+            border-left-color: #7a9b76;
+            background: rgba(122, 155, 118, 0.02);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md z-50 border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="text-2xl font-display font-bold text-navy">
+                        دستیار پژوهشی
+                    </a>
+                    <div class="text-sm text-gray-500 font-english">
+                        Research Assistant AI
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-gray-600 hover:text-navy transition-colors">خانه</a>
+                    <a href="search.html" class="text-gray-600 hover:text-navy transition-colors">جستجوی مقالات</a>
+                    <a href="#" class="text-navy font-medium border-b-2 border-sage pb-1">تحلیل پژوهش</a>
+                    <a href="statistics.html" class="text-gray-600 hover:text-navy transition-colors">ابزارهای آماری</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button id="saveAnalysisBtn" class="text-gray-600 hover:text-navy transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Analysis Header -->
+    <section class="analysis-bg pt-24 pb-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <h1 class="text-4xl font-display font-bold text-navy mb-4">
+                    تحلیل پژوهشی و شناسایی شکاف‌ها
+                </h1>
+                <p class="text-xl text-charcoal max-w-3xl mx-auto">
+                    با قدرت هوش مصنوعی، شکاف‌های پژوهشی را شناسایی کرده و فرصت‌های تحقیقاتی جدید را کشف کنید
+                </p>
+            </div>
+            
+            <!-- Analysis Interface -->
+            <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-8 mb-8">
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- Input Section -->
+                    <div class="md:col-span-2">
+                        <h3 class="text-lg font-bold text-navy mb-4">ورودی تحلیل</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-charcoal mb-2">مقالات برای تحلیل</label>
+                                <textarea 
+                                    id="papersInput"
+                                    placeholder="DOI مقالات یا عنوان مقالات را وارد کنید (هر مورد در یک خط)..."
+                                    class="w-full h-32 border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-sage focus:border-transparent resize-none"
+                                ></textarea>
+                            </div>
+                            
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-charcoal mb-2">حوزه تحقیقاتی</label>
+                                    <select id="researchField" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent">
+                                        <option value="medical">علوم پزشکی</option>
+                                        <option value="engineering">مهندسی</option>
+                                        <option value="computer-science">علوم کامپیوتر</option>
+                                        <option value="psychology">روان‌شناسی</option>
+                                        <option value="biology">زیست‌شناسی</option>
+                                        <option value="chemistry">شیمی</option>
+                                        <option value="physics">فیزیک</option>
+                                        <option value="social-science">علوم اجتماعی</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-charcoal mb-2">نوع تحلیل</label>
+                                    <select id="analysisType" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent">
+                                        <option value="gap-analysis">تحلیل شکاف‌ها</option>
+                                        <option value="trend-analysis">تحلیل روندهای تحقیقاتی</option>
+                                        <option value="methodology-analysis">تحلیل روش‌شناسی</option>
+                                        <option value="collaboration-analysis">تحلیل همکاری‌ها</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center space-x-4">
+                                <button 
+                                    id="startAnalysisBtn"
+                                    class="bg-sage text-white px-8 py-3 rounded-lg hover:bg-sage/90 transition-colors flex items-center space-x-2"
+                                >
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                                    </svg>
+                                    <span>شروع تحلیل</span>
+                                </button>
+                                
+                                <button 
+                                    id="loadSampleBtn"
+                                    class="border border-sage text-sage px-6 py-3 rounded-lg hover:bg-sage hover:text-white transition-colors"
+                                >
+                                    بارگذاری نمونه
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Stats -->
+                    <div class="space-y-4">
+                        <div class="analysis-card bg-white/60 rounded-xl p-6">
+                            <h4 class="font-bold text-navy mb-2">وضعیت تحلیل</h4>
+                            <div id="analysisStatus" class="text-gray-600">
+                                آماده برای تحلیل
+                            </div>
+                        </div>
+                        
+                        <div class="analysis-card bg-white/60 rounded-xl p-6">
+                            <h4 class="font-bold text-navy mb-2">آمار ورودی</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">مقالات:</span>
+                                    <span id="papersCount" class="font-medium">0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">حوزه:</span>
+                                    <span id="currentField" class="font-medium">-</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">نوع تحلیل:</span>
+                                    <span id="currentAnalysisType" class="font-medium">-</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="analysis-card bg-white/60 rounded-xl p-6">
+                            <h4 class="font-bold text-navy mb-2">پیش‌بینی زمان</h4>
+                            <div id="estimatedTime" class="text-gray-600">
+                                ~2-3 دقیقه
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Analysis Results -->
+    <section id="resultsSection" class="py-12 hidden">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Main Results -->
+                <div class="lg:col-span-2 space-y-8">
+                    <!-- Research Gaps -->
+                    <div class="bg-white rounded-2xl shadow-lg p-8">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-2xl font-bold text-navy">شکاف‌های پژوهشی شناسایی‌شده</h2>
+                            <div class="insight-badge bg-sage text-white px-3 py-1 rounded-full text-sm font-medium">
+                                <span id="gapsCount">0</span> شکاف یافت شد
+                            </div>
+                        </div>
+                        
+                        <div id="researchGaps" class="space-y-4">
+                            <!-- Research gaps will be inserted here -->
+                        </div>
+                        
+                        <div class="mt-6 pt-6 border-t">
+                            <button id="generateQuestionsBtn" class="bg-muted-blue text-white px-6 py-3 rounded-lg hover:bg-muted-blue/90 transition-colors">
+                                تولید سوالات تحقیقاتی
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Research Trends -->
+                    <div class="bg-white rounded-2xl shadow-lg p-8">
+                        <h2 class="text-2xl font-bold text-navy mb-6">روندهای تحقیقاتی</h2>
+                        <div id="trendsChart" style="height: 400px;"></div>
+                    </div>
+                    
+                    <!-- Methodology Analysis -->
+                    <div class="bg-white rounded-2xl shadow-lg p-8">
+                        <h2 class="text-2xl font-bold text-navy mb-6">تحلیل روش‌شناسی</h2>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h3 class="text-lg font-bold text-navy mb-4">روش‌های رایج</h3>
+                                <div id="methodologyChart" style="height: 300px;"></div>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-navy mb-4">توزیع کیفیت مطالعات</h3>
+                                <div id="qualityChart" style="height: 300px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sidebar -->
+                <div class="space-y-6">
+                    <!-- Quick Insights -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-navy mb-4"> betweenال سریع</h3>
+                        <div id="quickInsights" class="space-y-3">
+                            <!-- Quick insights will be inserted here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Research Network -->
+                    <div class="bg-white rounded-xl shadow-lg p-6 research-network">
+                        <h3 class="text-lg font-bold text-navy mb-4">شبکه تحقیقاتی</h3>
+                        <div id="networkChart" style="height: 250px;"></div>
+                        
+                        <!-- Floating network nodes -->
+                        <div class="network-node" style="top: 20%; left: 15%; animation-delay: 0s;"></div>
+                        <div class="network-node" style="top: 60%; left: 80%; animation-delay: 1s;"></div>
+                        <div class="network-node" style="top: 40%; left: 70%; animation-delay: 2s;"></div>
+                        <div class="network-node" style="top: 80%; left: 20%; animation-delay: 3s;"></div>
+                    </div>
+                    
+                    <!-- Action Items -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-navy mb-4">اقدامات پیشنهادی</h3>
+                        <div class="space-y-3">
+                            <button onclick="generateProposal()" class="w-full bg-sage text-white py-3 rounded-lg hover:bg-sage/90 transition-colors text-sm">
+                                تولید پروپوزال تحقیقاتی
+                            </button>
+                            <button onclick="createTimeline()" class="w-full bg-muted-blue text-white py-3 rounded-lg hover:bg-muted-blue/90 transition-colors text-sm">
+                                ایجاد تایم‌لاین پژوهش
+                            </button>
+                            <button onclick="exportAnalysis()" class="w-full bg-soft-amber text-white py-3 rounded-lg hover:bg-soft-amber/90 transition-colors text-sm">
+                                خروجی تحلیل
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Proposal Generator Modal -->
+    <div id="proposalModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white rounded-2xl p-8 max-w-6xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-bold text-navy">تولید پروپوزال تحقیقاتی</h3>
+                <button onclick="closeProposalModal()" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Proposal Form -->
+                <div class="md:col-span-2">
+                    <div class="space-y-6">
+                        <div class="proposal-section p-4 rounded-lg">
+                            <h4 class="font-bold text-navy mb-3">عنوان تحقیق</h4>
+                            <input type="text" id="proposalTitle" 
+                                   placeholder="عنوان پروپوزال تحقیقاتی خود را وارد کنید..."
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent">
+                        </div>
+                        
+                        <div class="proposal-section p-4 rounded-lg">
+                            <h4 class="font-bold text-navy mb-3">چکیده</h4>
+                            <textarea id="proposalAbstract" 
+                                      placeholder="چکیده پروپوزال..."
+                                      class="w-full h-32 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent resize-none"></textarea>
+                        </div>
+                        
+                        <div class="proposal-section p-4 rounded-lg">
+                            <h4 class="font-bold text-navy mb-3">اهمیت و ضرورت تحقیق</h4>
+                            <textarea id="proposalSignificance" 
+                                      placeholder="اهمیت و ضرورت انجام این تحقیق..."
+                                      class="w-full h-32 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent resize-none"></textarea>
+                        </div>
+                        
+                        <div class="proposal-section p-4 rounded-lg">
+                            <h4 class="font-bold text-navy mb-3">اهداف تحقیق</h4>
+                            <textarea id="proposalObjectives" 
+                                      placeholder="اهداف اصلی و فرعی تحقیق..."
+                                      class="w-full h-32 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent resize-none"></textarea>
+                        </div>
+                        
+                        <div class="proposal-section p-4 rounded-lg">
+                            <h4 class="font-bold text-navy mb-3">روش تحقیق</h4>
+                            <textarea id="proposalMethodology" 
+                                      placeholder="روش تحقیق و مراحل انجام کار..."
+                                      class="w-full h-32 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent resize-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- AI Assistant -->
+                <div class="space-y-4">
+                    <div class="bg-sage/10 rounded-xl p-6">
+                        <h4 class="font-bold text-navy mb-4">دستیار AI</h4>
+                        <div class="space-y-3">
+                            <button onclick="aiEnhance('title')" class="w-full bg-sage text-white py-2 rounded-lg hover:bg-sage/90 transition-colors text-sm">
+                                بهبود عنوان
+                            </button>
+                            <button onclick="aiEnhance('abstract')" class="w-full bg-muted-blue text-white py-2 rounded-lg hover:bg-muted-blue/90 transition-colors text-sm">
+                                بهبود چکیده
+                            </button>
+                            <button onclick="aiEnhance('methodology')" class="w-full bg-soft-amber text-white py-2 rounded-lg hover:bg-soft-amber/90 transition-colors text-sm">
+                                پیشنهاد روش
+                            </button>
+                            <button onclick="aiGenerateReferences()" class="w-full bg-navy text-white py-2 rounded-lg hover:bg-navy/90 transition-colors text-sm">
+                                تولید منابع
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white border border-gray-200 rounded-xl p-6">
+                        <h4 class="font-bold text-navy mb-4">پیش‌نویس هوشمند</h4>
+                        <div class="space-y-2 text-sm text-gray-600">
+                            <div class="flex items-center">
+                                <div class="w-2 h-2 bg-green-500 rounded-full ml-2"></div>
+                                <span>عنوان: 85% کامل</span>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="w-2 h-2 bg-yellow-500 rounded-full ml-2"></div>
+                                <span>چکیده: 60% کامل</span>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="w-2 h-2 bg-red-500 rounded-full ml-2"></div>
+                                <span>روش: 30% کامل</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 pt-4 border-t">
+                            <button onclick="autoCompleteProposal()" class="w-full bg-sage text-white py-2 rounded-lg hover:bg-sage/90 transition-colors text-sm">
+                                تکمیل خودکار
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex gap-4 mt-8 pt-6 border-t">
+                <button onclick="saveProposal()" class="flex-1 bg-gray-200 text-gray-800 py-3 rounded-lg hover:bg-gray-300 transition-colors">
+                    ذخیره پیش‌نویس
+                </button>
+                <button onclick="exportProposal()" class="flex-1 bg-navy text-white py-3 rounded-lg hover:bg-navy/90 transition-colors">
+                    خروجی نهایی
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-navy text-white py-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center">
+                <div class="text-2xl font-display font-bold mb-4">
+                    دستیار پژوهشی هوشمند
+                </div>
+                <p class="text-gray-300 mb-6">
+                    توانمندسازی پژوهشگران با فناوری‌های پیشرفته هوش مصنوعی
+                </p>
+                <div class="text-sm text-gray-400">
+                    © 2024 دستیار پژوهشی هوشمند. تمام حقوق محفوظ است.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="analysis-engine.js"></script>
+</body>
+</html>

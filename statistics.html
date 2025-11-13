@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ابزارهای آماری و تحلیل داده‌ها | دستیار پژوهشی</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'persian': ['Vazirmatn', 'sans-serif'],
+                        'english': ['Inter', 'sans-serif'],
+                        'display': ['Playfair Display', 'serif']
+                    },
+                    colors: {
+                        'navy': '#1e3a5f',
+                        'ivory': '#faf9f6',
+                        'sage': '#7a9b76',
+                        'charcoal': '#2d3748',
+                        'muted-blue': '#4a90a4',
+                        'soft-amber': '#d4a574'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Vazirmatn', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #faf9f6 0%, #f7f6f3 100%);
+            min-height: 100vh;
+        }
+        
+        .stats-bg {
+            background: linear-gradient(135deg, rgba(30, 58, 95, 0.05) 0%, rgba(122, 155, 118, 0.05) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stats-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('resources/analytics-dashboard.png') center/cover;
+            opacity: 0.06;
+            z-index: -1;
+        }
+        
+        .tool-card {
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .tool-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(30, 58, 95, 0.15);
+        }
+        
+        .calculator-section {
+            border-left: 4px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        .calculator-section.active {
+            border-left-color: #7a9b76;
+            background: rgba(122, 155, 118, 0.02);
+        }
+        
+        .result-highlight {
+            background: linear-gradient(135deg, rgba(122, 155, 118, 0.1) 0%, rgba(74, 144, 164, 0.1) 100%);
+            animation: resultPulse 2s ease-in-out;
+        }
+        
+        @keyframes resultPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        .progress-bar {
+            transition: width 0.8s ease-in-out;
+        }
+        
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .stat-input {
+            transition: all 0.3s ease;
+        }
+        
+        .stat-input:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(122, 155, 118, 0.15);
+        }
+        
+        .chart-container {
+            position: relative;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md z-50 border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="text-2xl font-display font-bold text-navy">
+                        دستیار پژوهشی
+                    </a>
+                    <div class="text-sm text-gray-500 font-english">
+                        Research Assistant AI
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-gray-600 hover:text-navy transition-colors">خانه</a>
+                    <a href="search.html" class="text-gray-600 hover:text-navy transition-colors">جستجوی مقالات</a>
+                    <a href="analysis.html" class="text-gray-600 hover:text-navy transition-colors">تحلیل پژوهش</a>
+                    <a href="#" class="text-navy font-medium border-b-2 border-sage pb-1">ابزارهای آماری</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button id="saveResultsBtn" class="text-gray-600 hover:text-navy transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Statistics Header -->
+    <section class="stats-bg pt-24 pb-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <h1 class="text-4xl font-display font-bold text-navy mb-4">
+                    ابزارهای آماری و تحلیل داده‌ها
+                </h1>
+                <p class="text-xl text-charcoal max-w-3xl mx-auto">
+                    محاسبات آماری دقیق، محاسبه حجم نمونه، و تحلیل‌های پیشرفته برای پژوهش‌های علمی شما
+                </p>
+            </div>
+            
+            <!-- Quick Tools Grid -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                <div class="tool-card bg-white/80 rounded-xl p-6 text-center cursor-pointer" onclick="showTool('sample-size')">
+                    <div class="w-16 h-16 bg-sage/10 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-sage" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-navy mb-2">حجم نمونه</h3>
+                    <p class="text-sm text-gray-600">محاسبه دقیق حجم نمونه مورد نیاز</p>
+                </div>
+                
+                <div class="tool-card bg-white/80 rounded-xl p-6 text-center cursor-pointer" onclick="showTool('power-analysis')">
+                    <div class="w-16 h-16 bg-muted-blue/10 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-muted-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-navy mb-2">قدرت آزمون</h3>
+                    <p class="text-sm text-gray-600">تحلیل قدرت آزمون‌های آماری</p>
+                </div>
+                
+                <div class="tool-card bg-white/80 rounded-xl p-6 text-center cursor-pointer" onclick="showTool('meta-analysis')">
+                    <div class="w-16 h-16 bg-soft-amber/10 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-soft-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-navy mb-2">متاآنالیز</h3>
+                    <p class="text-sm text-gray-600">ترکیب نتایج مطالعات مختلف</p>
+                </div>
+                
+                <div class="tool-card bg-white/80 rounded-xl p-6 text-center cursor-pointer" onclick="showTool('effect-size')">
+                    <div class="w-16 h-16 bg-navy/10 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-navy mb-2">اندازه اثر</h3>
+                    <p class="text-sm text-gray-600">محاسبه اندازه اثر و معناداری</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Tools Section -->
+    <section class="py-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Tool Interface -->
+                <div class="lg:col-span-2">
+                    <!-- Sample Size Calculator -->
+                    <div id="sample-size-tool" class="tool-section bg-white rounded-2xl shadow-lg p-8 mb-8">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-2xl font-bold text-navy">ماشین‌حساب حجم نمونه</h2>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="loadSampleData('sample-size')" class="text-sage hover:text-sage/80 transition-colors text-sm">
+                                    بارگذاری نمونه
+                                </button>
+                                <button onclick="resetTool('sample-size')" class="text-gray-500 hover:text-gray-700 transition-colors text-sm">
+                                    بازنشانی
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="calculator-section p-4 rounded-lg">
+                                <h3 class="text-lg font-bold text-navy mb-4">پارامترهای مطالعه</h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-charcoal mb-2">نوع آزمون</label>
+                                        <select id="testType" class="stat-input w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent">
+                                            <option value="two-sample-t">آزمون t دو نمونه‌ای</option>
+                                            <option value="one-sample-t">آزمون t یک نمونه‌ای</option>
+                                            <option value="paired-t">آزمون t جفتی</option>
+                                            <option value="chi-square">آزمون کای-اسکوئر</option>
+                                            <option value="anova">ANOVA یک‌راهه</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-charcoal mb-2">سطح معناداری (α)</label>
+                                        <input type="number" id="alphaLevel" value="0.05" step="0.01" min="0.01" max="0.1"
+                                               class="stat-input w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent">
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-charcoal mb-2">قدرت آزمون (1-β)</label>
+                                        <input type="number" id="power" value="0.8" step="0.05" min="0.6" max="0.95"
+                                               class="stat-input w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent">
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-charcoal mb-2">اندازه اثر مورد انتظار</label>
+                                        <select id="effectSize" class="stat-input w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent">
+                                            <option value="small">کوچک (0.2)</option>
+                                            <option value="medium" selected>متوسط (0.5)</option>
+                                            <option value="large">بزرگ (0.8)</option>
+                                            <option value="custom">سفارشی</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div id="customEffectSize" class="hidden">
+                                        <label class="block text-sm font-medium text-charcoal mb-2">مقدار سفارشی</label>
+                                        <input type="number" id="customEffectValue" value="0.5" step="0.1" min="0.1"
+                                               class="stat-input w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="calculator-section p-4 rounded-lg">
+                                <h3 class="text-lg font-bold text-navy mb-4">نتایج محاسبه</h3>
+                                <div class="space-y-4">
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <div class="text-sm text-gray-600 mb-1">حجم نمونه مورد نیاز</div>
+                                        <div id="sampleSizeResult" class="text-2xl font-bold text-sage">-</div>
+                                        <div class="text-xs text-gray-500 mt-1">نمونه در هر گروه</div>
+                                    </div>
+                                    
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <div class="text-sm text-gray-600 mb-1">کل نمونه مورد نیاز</div>
+                                        <div id="totalSampleSize" class="text-2xl font-bold text-muted-blue">-</div>
+                                        <div class="text-xs text-gray-500 mt-1">با احتساب 10% attrition</div>
+                                    </div>
+                                    
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <div class="text-sm text-gray-600 mb-1">توصیه‌ها</div>
+                                        <div id="recommendations" class="text-sm text-gray-800">
+                                            پارامترها را وارد کنید
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <button onclick="calculateSampleSize()" class="w-full bg-sage text-white py-3 rounded-lg hover:bg-sage/90 transition-colors mt-4">
+                                    محاسبه حجم نمونه
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Power Analysis -->
+                    <div id="power-analysis-tool" class="tool-section bg-white rounded-2xl shadow-lg p-8 mb-8 hidden">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-2xl font-bold text-navy">تحلیل قدرت آزمون</h2>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="loadSampleData('power-analysis')" class="text-muted-blue hover:text-muted-blue/80 transition-colors text-sm">
+                                    بارگذاری نمونه
+                                </button>
+                                <button onclick="resetTool('power-analysis')" class="text-gray-500 hover:text-gray-700 transition-colors text-sm">
+                                    بازنشانی
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="calculator-section p-4 rounded-lg">
+                                <h3 class="text-lg font-bold text-navy mb-4">پارامترهای آزمون</h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-charcoal mb-2">اندازه نمونه</label>
+                                        <input type="number" id="sampleSizePower" value="30" min="10" max="1000"
+                                               class="stat-input w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-muted-blue focus:border-transparent">
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-charcoal mb-2">اندازه اثر</label>
+                                        <input type="number" id="effectSizePower" value="0.5" step="0.1" min="0.1" max="3"
+                                               class="stat-input w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-muted-blue focus:border-transparent">
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-charcoal mb-2">سطح معناداری</label>
+                                        <input type="number" id="alphaPower" value="0.05" step="0.01" min="0.01" max="0.1"
+                                               class="stat-input w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-muted-blue focus:border-transparent">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="calculator-section p-4 rounded-lg">
+                                <h3 class="text-lg font-bold text-navy mb-4">قدرت آزمون</h3>
+                                <div class="space-y-4">
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <div class="text-sm text-gray-600 mb-2">قدرت آزمون (1-β)</div>
+                                        <div id="powerResult" class="text-3xl font-bold text-muted-blue">-</div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                            <div id="powerBar" class="progress-bar bg-muted-blue h-2 rounded-full" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <div class="text-sm text-gray-600 mb-2">احتمال خطای نوع دوم (β)</div>
+                                        <div id="betaResult" class="text-2xl font-bold text-soft-amber">-</div>
+                                    </div>
+                                    
+                                    <div id="powerInterpretation" class="text-sm text-gray-700 p-3 bg-blue-50 rounded-lg">
+                                        پارامترها را وارد کنید
+                                    </div>
+                                </div>
+                                
+                                <button onclick="calculatePower()" class="w-full bg-muted-blue text-white py-3 rounded-lg hover:bg-muted-blue/90 transition-colors mt-4">
+                                    محاسبه قدرت آزمون
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Meta-Analysis -->
+                    <div id="meta-analysis-tool" class="tool-section bg-white rounded-2xl shadow-lg p-8 mb-8 hidden">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-2xl font-bold text-navy">متاآنالیز</h2>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="loadSampleData('meta-analysis')" class="text-soft-amber hover:text-soft-amber/80 transition-colors text-sm">
+                                    بارگذاری نمونه
+                                </button>
+                                <button onclick="resetTool('meta-analysis')" class="text-gray-500 hover:text-gray-700 transition-colors text-sm">
+                                    بازنشانی
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="calculator-section p-4 rounded-lg">
+                                <h3 class="text-lg font-bold text-navy mb-4">داده‌های مطالعات</h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-charcoal mb-2">تعداد مطالعات</label>
+                                        <input type="number" id="numStudies" value="5" min="2" max="50"
+                                               class="stat-input w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-soft-amber focus:border-transparent"
+                                               onchange="updateStudyInputs()">
+                                    </div>
+                                    
+                                    <div id="studyInputs">
+                                        <!-- Study inputs will be generated here -->
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="calculator-section p-4 rounded-lg">
+                                <h3 class="text-lg font-bold text-navy mb-4">نتایج متاآنالیز</h3>
+                                <div class="space-y-4">
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <div class="text-sm text-gray-600 mb-1">اندازه اثر ترکیبی</div>
+                                        <div id="pooledEffectSize" class="text-2xl font-bold text-soft-amber">-</div>
+                                        <div class="text-xs text-gray-500 mt-1">95% CI: <span id="confidenceInterval">-</span></div>
+                                    </div>
+                                    
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <div class="text-sm text-gray-600 mb-1">آزمون معناداری</div>
+                                        <div id="significanceTest" class="text-xl font-bold text-navy">-</div>
+                                        <div class="text-xs text-gray-500 mt-1">P-value: <span id="pValue">-</span></div>
+                                    </div>
+                                    
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <div class="text-sm text-gray-600 mb-1">نمودار جنگلی</div>
+                                        <div id="forestPlot" style="height: 200px;"></div>
+                                    </div>
+                                </div>
+                                
+                                <button onclick="performMetaAnalysis()" class="w-full bg-soft-amber text-white py-3 rounded-lg hover:bg-soft-amber/90 transition-colors mt-4">
+                                    انجام متاآنالیز
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Effect Size Calculator -->
+                    <div id="effect-size-tool" class="tool-section bg-white rounded-2xl shadow-lg p-8 mb-8 hidden">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-2xl font-bold text-navy">ماشین‌حساب اندازه اثر</h2>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="loadSampleData('effect-size')" class="text-navy hover:text-navy/80 transition-colors text-sm">
+                                    بارگذاری نمونه
+                                </button>
+                                <button onclick="resetTool('effect-size')" class="text-gray-500 hover:text-gray-700 transition-colors text-sm">
+                                    بازنشانی
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="calculator-section p-4 rounded-lg">
+                                <h3 class="text-lg font-bold text-navy mb-4">داده‌های گروه‌ها</h3>
+                                <div class="space-y-4">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-charcoal mb-2">گروه 1: میانگین</label>
+                                            <input type="number" id="group1Mean" value="25.5" step="0.1"
+                                                   class="stat-input w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-navy focus:border-transparent">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-charcoal mb-2">گروه 1: انحراف معیار</label>
+                                            <input type="number" id="group1SD" value="4.2" step="0.1"
+                                                   class="stat-input w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-navy focus:border-transparent">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-charcoal mb-2">گروه 2: میانگین</label>
+                                            <input type="number" id="group2Mean" value="23.1" step="0.1"
+                                                   class="stat-input w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-navy focus:border-transparent">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-charcoal mb-2">گروه 2: انحراف معیار</label>
+                                            <input type="number" id="group2SD" value="3.8" step="0.1"
+                                                   class="stat-input w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-navy focus:border-transparent">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-charcoal mb-2">اندازه گروه 1</label>
+                                            <input type="number" id="group1N" value="30" min="5"
+                                                   class="stat-input w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-navy focus:border-transparent">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-charcoal mb-2">اندازه گروه 2</label>
+                                            <input type="number" id="group2N" value="32" min="5"
+                                                   class="stat-input w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-navy focus:border-transparent">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="calculator-section p-4 rounded-lg">
+                                <h3 class="text-lg font-bold text-navy mb-4">اندازه‌های اثر</h3>
+                                <div class="space-y-4">
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <div class="text-sm text-gray-600 mb-1">Cohen's d</div>
+                                        <div id="cohensD" class="text-2xl font-bold text-navy">-</div>
+                                        <div class="text-xs text-gray-500 mt-1">اندازه اثر استاندارد</div>
+                                    </div>
+                                    
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <div class="text-sm text-gray-600 mb-1">Glass's Δ</div>
+                                        <div id="glassDelta" class="text-2xl font-bold text-navy">-</div>
+                                        <div class="text-xs text-gray-500 mt-1">اندازه اثر Glass</div>
+                                    </div>
+                                    
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <div class="text-sm text-gray-600 mb-1">Hedges' g</div>
+                                        <div id="hedgesG" class="text-2xl font-bold text-navy">-</div>
+                                        <div class="text-xs text-gray-500 mt-1">اندازه اثر با تصحیح کوچک</div>
+                                    </div>
+                                    
+                                    <div id="effectInterpretation" class="text-sm text-gray-700 p-3 bg-blue-50 rounded-lg">
+                                        داده‌ها را وارد کنید
+                                    </div>
+                                </div>
+                                
+                                <button onclick="calculateEffectSize()" class="w-full bg-navy text-white py-3 rounded-lg hover:bg-navy/90 transition-colors mt-4">
+                                    محاسبه اندازه اثر
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sidebar -->
+                <div class="space-y-6">
+                    <!-- Quick Stats -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-navy mb-4">آمار سریع</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">محاسبات انجام‌شده:</span>
+                                <span id="calculationsCount" class="font-medium text-sage">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">آزمون‌های معنادار:</span>
+                                <span id="significantTests" class="font-medium text-muted-blue">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">متاآنالیزها:</span>
+                                <span id="metaAnalysesCount" class="font-medium text-soft-amber">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Calculations -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-navy mb-4">محاسبات اخیر</h3>
+                        <div id="recentCalculations" class="space-y-2">
+                            <p class="text-gray-500 text-sm">هیچ محاسبه‌ای یافت نشد</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Statistical Guidelines -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-navy mb-4">راهنماها</h3>
+                        <div class="space-y-3 text-sm">
+                            <div class="p-3 bg-sage/10 rounded-lg">
+                                <div class="font-medium text-navy mb-1">اندازه اثر Cohen's d</div>
+                                <div class="text-gray-600 text-xs">
+                                    کوچک: 0.2 | متوسط: 0.5 | بزرگ: 0.8
+                                </div>
+                            </div>
+                            
+                            <div class="p-3 bg-muted-blue/10 rounded-lg">
+                                <div class="font-medium text-navy mb-1">قدرت آزمون</div>
+                                <div class="text-gray-600 text-xs">
+                                    ضعیف: <0.6 | متوسط: 0.6-0.8 | خوب: >0.8
+                                </div>
+                            </div>
+                            
+                            <div class="p-3 bg-soft-amber/10 rounded-lg">
+                                <div class="font-medium text-navy mb-1">سطح معناداری</div>
+                                <div class="text-gray-600 text-xs">
+                                    معمول: 0.05 | سختگیرانه: 0.01 | خیلی سخت: 0.001
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-navy text-white py-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center">
+                <div class="text-2xl font-display font-bold mb-4">
+                    دستیار پژوهشی هوشمند
+                </div>
+                <p class="text-gray-300 mb-6">
+                    توانمندسازی پژوهشگران با فناوری‌های پیشرفته هوش مصنوعی
+                </p>
+                <div class="text-sm text-gray-400">
+                    © 2024 دستیار پژوهشی هوشمند. تمام حقوق محفوظ است.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="statistics-tools.js"></script>
+</body>
+</html>

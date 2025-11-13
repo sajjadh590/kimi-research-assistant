@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جستجوی مقالات علمی | دستیار پژوهشی</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'persian': ['Vazirmatn', 'sans-serif'],
+                        'english': ['Inter', 'sans-serif'],
+                        'display': ['Playfair Display', 'serif']
+                    },
+                    colors: {
+                        'navy': '#1e3a5f',
+                        'ivory': '#faf9f6',
+                        'sage': '#7a9b76',
+                        'charcoal': '#2d3748',
+                        'muted-blue': '#4a90a4',
+                        'soft-amber': '#d4a574'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Vazirmatn', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #faf9f6 0%, #f7f6f3 100%);
+            min-height: 100vh;
+        }
+        
+        .search-container {
+            background: linear-gradient(135deg, rgba(30, 58, 95, 0.05) 0%, rgba(122, 155, 118, 0.05) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .search-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('resources/analytics-dashboard.png') center/cover;
+            opacity: 0.05;
+            z-index: -1;
+        }
+        
+        .search-bar {
+            transition: all 0.3s ease;
+        }
+        
+        .search-bar:focus-within {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(30, 58, 95, 0.15);
+        }
+        
+        .paper-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        
+        .paper-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(30, 58, 95, 0.1);
+            border-left-color: #7a9b76;
+        }
+        
+        .paper-card.selected {
+            border-left-color: #4a90a4;
+            background: linear-gradient(135deg, rgba(74, 144, 164, 0.05) 0%, rgba(74, 144, 164, 0.02) 100%);
+        }
+        
+        .filter-chip {
+            transition: all 0.2s ease;
+        }
+        
+        .filter-chip:hover {
+            transform: scale(1.05);
+        }
+        
+        .filter-chip.active {
+            background: #7a9b76;
+            color: white;
+        }
+        
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md z-50 border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="text-2xl font-display font-bold text-navy">
+                        دستیار پژوهشی
+                    </a>
+                    <div class="text-sm text-gray-500 font-english">
+                        Research Assistant AI
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-gray-600 hover:text-navy transition-colors">خانه</a>
+                    <a href="#" class="text-navy font-medium border-b-2 border-sage pb-1">جستجوی مقالات</a>
+                    <a href="analysis.html" class="text-gray-600 hover:text-navy transition-colors">تحلیل پژوهش</a>
+                    <a href="statistics.html" class="text-gray-600 hover:text-navy transition-colors">ابزارهای آماری</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button id="savedSearchesBtn" class="text-gray-600 hover:text-navy transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Search Header -->
+    <section class="search-container pt-24 pb-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <h1 class="text-4xl font-display font-bold text-navy mb-4">
+                    جستجوی مقالات علمی
+                </h1>
+                <p class="text-xl text-charcoal max-w-3xl mx-auto">
+                    به کمک هوش مصنوعی، مقالات مرتبط را از پایگاه‌های داده معتبر پیدا کنید و تحلیل کنید
+                </p>
+            </div>
+            
+            <!-- Advanced Search Interface -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+                <!-- Main Search Bar -->
+                <div class="search-bar bg-gray-50 rounded-xl p-6 mb-6">
+                    <div class="flex items-center space-x-4">
+                        <div class="flex-1">
+                            <input 
+                                type="text" 
+                                id="mainSearchInput"
+                                placeholder="کلیدواژه‌ها، عنوان مقاله، یا نویسنده را وارد کنید..."
+                                class="w-full bg-white border-0 rounded-lg px-6 py-4 text-lg focus:ring-2 focus:ring-sage focus:outline-none"
+                            >
+                        </div>
+                        <button 
+                            id="searchBtn"
+                            class="bg-sage text-white px-8 py-4 rounded-lg hover:bg-sage/90 transition-colors flex items-center space-x-2"
+                        >
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                            <span>جستجو</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Search Filters -->
+                <div class="grid md:grid-cols-4 gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-charcoal mb-2">پایگاه داده</label>
+                        <select id="databaseFilter" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent">
+                            <option value="all">همه منابع</option>
+                            <option value="pubmed">PubMed</option>
+                            <option value="arxiv">arXiv</option>
+                            <option value="crossref">CrossRef</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-charcoal mb-2">سال انتشار</label>
+                        <select id="yearFilter" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent">
+                            <option value="all">همه سال‌ها</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                            <option value="2021-2024">2021-2024</option>
+                            <option value="2020-2024">2020-2024</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-charcoal mb-2">نوع مقاله</label>
+                        <select id="typeFilter" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent">
+                            <option value="all">همه انواع</option>
+                            <option value="research">تحقیقاتی</option>
+                            <option value="review">مروری</option>
+                            <option value="meta-analysis">متاآنالیز</option>
+                            <option value="case-report">گزارش مورد</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-charcoal mb-2">زبان</label>
+                        <select id="languageFilter" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent">
+                            <option value="all">همه زبان‌ها</option>
+                            <option value="english">انگلیسی</option>
+                            <option value="persian">فارسی</option>
+                            <option value="arabic">عربی</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Quick Filters -->
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="text-sm font-medium text-charcoal ml-4">فیلترهای سریع:</span>
+                    <button class="filter-chip px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm" data-filter="open-access">
+                        دسترسی باز
+                    </button>
+                    <button class="filter-chip px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm" data-filter="high-impact">
+                        مجلات با impact factor بالا
+                    </button>
+                    <button class="filter-chip px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm" data-filter="recent">
+                        مقالات جدید (6 ماه اخیر)
+                    </button>
+                    <button class="filter-chip px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm" data-filter="cited">
+                                پراستناد (>10 استناد)
+                    </button>
+                </div>
+                
+                <!-- Advanced Options -->
+                <div class="border-t pt-4">
+                    <button id="advancedToggle" class="text-sage hover:text-sage/80 transition-colors flex items-center">
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"></path>
+                        </svg>
+                        گزینه‌های پیشرفته
+                    </button>
+                    
+                    <div id="advancedOptions" class="hidden mt-4 grid md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-charcoal mb-2">نویسنده</label>
+                            <input type="text" id="authorFilter" placeholder="نام نویسنده" 
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-charcoal mb-2">ژورنال</label>
+                            <input type="text" id="journalFilter" placeholder="نام ژورنال" 
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-charcoal mb-2">DOI</label>
+                            <input type="text" id="doiFilter" placeholder="DOI مقاله" 
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sage focus:border-transparent">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="py-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <!-- Results Header -->
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-navy">نتایج جستجو</h2>
+                    <p id="resultsCount" class="text-gray-600 mt-2">
+                        <span id="totalResults">0</span> مقاله یافت شد
+                        <span id="searchTime" class="text-sm text-gray-500"></span>
+                    </p>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <label class="text-sm text-gray-600">مرتب‌سازی:</label>
+                        <select id="sortBy" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage focus:border-transparent">
+                            <option value="relevance">مرتبط‌ترین</option>
+                            <option value="date">جدیدترین</option>
+                            <option value="citations">پراستنادترین</option>
+                            <option value="title">الفبایی</option>
+                        </select>
+                    </div>
+                    
+                    <button id="selectAllBtn" class="bg-muted-blue text-white px-4 py-2 rounded-lg hover:bg-muted-blue/90 transition-colors text-sm">
+                        انتخاب همه
+                    </button>
+                    
+                    <button id="exportBtn" class="bg-sage text-white px-4 py-2 rounded-lg hover:bg-sage/90 transition-colors text-sm">
+                        خروجی CSV
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Loading State -->
+            <div id="loadingState" class="hidden text-center py-12">
+                <div class="loading-spinner w-12 h-12 border-4 border-sage border-t-transparent rounded-full mx-auto mb-4"></div>
+                <p class="text-gray-600">در حال جستجوی مقالات...</p>
+            </div>
+            
+            <!-- Results Grid -->
+            <div class="grid lg:grid-cols-4 gap-8">
+                <!-- Results List -->
+                <div class="lg:col-span-3">
+                    <div id="resultsContainer" class="space-y-6">
+                        <!-- Sample papers will be inserted here -->
+                    </div>
+                    
+                    <!-- Load More -->
+                    <div id="loadMoreSection" class="text-center mt-8 hidden">
+                        <button id="loadMoreBtn" class="bg-navy text-white px-8 py-3 rounded-lg hover:bg-navy/90 transition-colors">
+                            بارگذاری مقالات بیشتر
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Sidebar -->
+                <div class="lg:col-span-1">
+                    <!-- Search Summary -->
+                    <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                        <h3 class="text-lg font-bold text-navy mb-4">خلاصه جستجو</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">کل مقالات:</span>
+                                <span id="summaryTotal" class="font-medium">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">منتخب‌شده:</span>
+                                <span id="summarySelected" class="font-medium text-sage">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">منابع:</span>
+                                <span id="summarySources" class="font-medium">PubMed, arXiv</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                        <h3 class="text-lg font-bold text-navy mb-4">اقدامات سریع</h3>
+                        <div class="space-y-3">
+                            <button id="analyzeSelected" class="w-full bg-muted-blue text-white py-3 rounded-lg hover:bg-muted-blue/90 transition-colors text-sm">
+                                تحلیل مقالات منتخب
+                            </button>
+                            <button id="createCollection" class="w-full bg-soft-amber text-white py-3 rounded-lg hover:bg-soft-amber/90 transition-colors text-sm">
+                                ایجاد مجموعه
+                            </button>
+                            <button id="generateReport" class="w-full bg-sage text-white py-3 rounded-lg hover:bg-sage/90 transition-colors text-sm">
+                                گزارش تحلیلی
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Search History -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-navy mb-4">تاریخچه جستجو</h3>
+                        <div id="searchHistory" class="space-y-2">
+                            <!-- Search history items will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-navy text-white py-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center">
+                <div class="text-2xl font-display font-bold mb-4">
+                    دستیار پژوهشی هوشمند
+                </div>
+                <p class="text-gray-300 mb-6">
+                    توانمندسازی پژوهشگران با فناوری‌های پیشرفته هوش مصنوعی
+                </p>
+                <div class="text-sm text-gray-400">
+                    © 2024 دستیار پژوهشی هوشمند. تمام حقوق محفوظ است.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="search-api.js"></script>
+</body>
+</html>
